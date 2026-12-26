@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-paper: #fcfcfc;
+  --color-ink: #0c0c0c;
+  --color-mute: #636363;
+  --color-line: #d9d9d9;
+  --color-well: #ededed;
+  --color-alert: #b3200e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-host), "Helvetica Neue", Arial, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --text-label: clamp(0.6875rem, 0.74vw, 1rem);
+  --text-label--line-height: 1.3;
+  --text-sm: clamp(0.75rem, 0.85vw, 1rem);
+  --text-base: clamp(0.8125rem, 0.95vw, 1.125rem);
+  --text-lg: clamp(0.9375rem, 1.1vw, 1.375rem);
+  --text-lead: clamp(1.125rem, 1.55vw, 2rem);
+  --text-lead--line-height: 1.2;
+  --text-lead--letter-spacing: -0.02em;
+  --text-title: clamp(1.5rem, 2.7vw, 3.5rem);
+  --text-title--line-height: 1.02;
+  --text-title--letter-spacing: -0.035em;
+  --text-display: clamp(2.25rem, 5vw, 6.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.05em;
+  --text-colossal: clamp(2.75rem, 6.4vw, 8rem);
+  --text-colossal--line-height: 0.92;
+  --text-colossal--letter-spacing: -0.055em;
+
+  --ease-swift: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-shut: cubic-bezier(0.76, 0, 0.24, 1);
+
+  --animate-rise: rise 0.95s var(--ease-swift) both;
+  --animate-unveil: unveil 1.1s var(--ease-shut) both;
+
+  @keyframes rise {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  @keyframes unveil {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    --bar: 44px;
+    --pad: clamp(0.75rem, 0.75vw, 1.25rem);
+    --gap: clamp(0.5rem, 0.6vw, 1rem);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-size: var(--text-base);
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: transparent;
+  }
+}
+
+/* The twelve-column page grid every section sits on. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-inline: var(--pad);
+}
+@utility page-x {
+  padding-inline: var(--pad);
+}
+@utility label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+/* A link whose underline redraws itself on hover. */
+@utility ink-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.12em;
+  transition: background-size 0.5s var(--ease-swift);
+  @variant hover {
+    animation: redraw 0.7s var(--ease-swift);
+  }
+}
+@keyframes redraw {
+  0% {
+    background-size: 100% 1px;
+    background-position: 100% 100%;
+  }
+  40% {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+  41% {
+    background-size: 0 1px;
+    background-position: 0 100%;
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: 0 100%;
+  }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* A frozen copy of the page that is leaving. It must not replay its entrance. */
+[data-ghost] * {
+  animation: none !important;
+  transition: none !important;
 }

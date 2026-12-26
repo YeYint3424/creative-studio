@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Odile Renn: creative portfolio
 
-## Getting Started
+A frontend-only portfolio and shop for a fictional designer. Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, GSAP, Lucide. All content is local.
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build` prerenders every page as static HTML; `npm run lint` checks the code.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Change the content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What | Where |
+| --- | --- |
+| Name, biography, services, contact details | `src/data/about.ts` |
+| Projects | `src/data/projects.ts` |
+| Products | `src/data/products.ts` |
+| Playground | `src/data/playground.ts` |
+| Menu and social links | `src/data/navigation.ts` |
+| Images | `public/images/` (give each its real width and height in the data file) |
+| Colours, type sizes, easing | `@theme` in `src/app/globals.css` |
 
-## Learn More
+Set `NEXT_PUBLIC_SITE_URL` to the live address when deploying, so share images resolve.
 
-To learn more about Next.js, take a look at the following resources:
+## How the index works
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The home page is one set of elements with two layouts.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Part | Where |
+| --- | --- |
+| Where every image sits, in either mode or between them | `src/lib/composition.ts` (pure maths) |
+| Wheel, keys, drag and touch, turned into one looping position | `src/hooks/use-index-navigation.ts` |
+| Vertical or horizontal, remembered for the session | `src/hooks/use-orientation.ts` |
+| Opening, switch and drawing loop | `src/components/project-index/project-index.tsx` |
+| The titles' two positions | `src/components/project-index/project-index.module.css` |
 
-## Deploy on Vercel
+Each project's `previewSize.scale` and `previewPosition` adjust its image in the strip. Keep `heroImage` the same picture as `thumbnail`, so the index leads into the project. The list layout is drawn for twelve projects; adding more means adjusting the CSS module.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Keys: arrows, Page Up/Down, Home, End, Enter.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## How project pages work
+
+A project is an introduction plus a list of `sections` in `src/data/projects.ts`. Each has an `id`, a `type`, pictures, a `thumbnail` and an optional `layout`; the types are described in `src/types/index.ts`. The rail, percentage and scrolling follow from that list.
+
+| Part | Where |
+| --- | --- |
+| Section layouts | `src/components/case-study/image-sections.tsx`, `text-section.tsx`, `video-section.tsx` |
+| Which section is active, and clicking a thumbnail | `src/hooks/use-active-section.ts`, maths in `src/lib/section-scroll.ts` |
+| Scrolling past either end | `src/hooks/use-project-navigation.ts` (`RANGE` is how far) |
+| Page transition, for the whole site | `src/components/animations/page-transition.tsx` |
+
+Projects loop, so the last leads to the first.
+
+## Connect a backend later
+
+- Pages read content only through `src/lib/content.ts`. Make those functions async and fetch there.
+- `submitContact` in `src/lib/contact.ts` is a mock that sends nothing. Replace its body; the form already handles failure.
+- The cart lives in `src/lib/cart-store.ts` and saves to localStorage. There is no checkout.
+
+## Before publishing
+
+- Project titles are sample data and some match real people or studios. The stories and credits are invented. Replace them.
+- The email, phone number, social links and project website links are placeholders.
+- Photographs come from Unsplash. Some show recognisable people or products, so check the licence suits your use. Posters, covers and mockups were made for this project.

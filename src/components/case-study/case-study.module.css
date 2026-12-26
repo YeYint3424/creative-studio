@@ -1,0 +1,77 @@
+/*
+ * The rail is a list of equal thumbnails with one frame gliding over them.
+ * --at is the frame's position in thumbnails, written by Framer Motion.
+ */
+.rail {
+  --w: clamp(3.25rem, 4.65vw, 6rem);
+  --h: calc(var(--w) * 0.5625);
+  --space: 5px;
+  --outset: 4px;
+  position: fixed;
+  z-index: 20;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  width: max-content;
+  gap: var(--space);
+  padding: var(--outset);
+}
+
+.frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid var(--color-ink);
+  pointer-events: none;
+}
+
+/* Desktop and tablet: a column on the right. */
+@media (min-width: 768px) {
+  .rail {
+    top: 26svh;
+    right: calc(var(--pad) + (100vw - 2 * var(--pad)) / 12 * 1.5);
+    transform: translateX(50%);
+    max-height: calc(74svh - 4.5rem);
+  }
+  .track {
+    flex-direction: column;
+  }
+  .frame {
+    width: calc(var(--w) + 2 * var(--outset));
+    height: calc(var(--h) * 2 + var(--space) + 2 * var(--outset));
+    transform: translateY(calc(var(--at, 0) * (var(--h) + var(--space))));
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rail {
+    right: calc(var(--pad) + (100vw - 2 * var(--pad)) / 12);
+  }
+}
+
+/* Phones: a strip along the foot, on its own band so it never covers a picture. */
+@media (max-width: 767px) {
+  .rail {
+    --w: 3.375rem;
+    right: 0;
+    bottom: env(safe-area-inset-bottom);
+    left: 3.75rem;
+  }
+  .track {
+    padding-block: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .frame {
+    top: calc(0.75rem - var(--outset));
+    width: calc(var(--w) * 2 + var(--space) + 2 * var(--outset));
+    height: calc(var(--h) + 2 * var(--outset));
+    transform: translateX(calc(var(--at, 0) * (var(--w) + var(--space))));
+  }
+}

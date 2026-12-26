@@ -1,0 +1,102 @@
+/*
+ * The list has one set of elements and two addresses for each of them.
+ * Changing data-orientation moves the addresses; Framer animates the trip.
+ */
+.list {
+  --col: calc((100vw - 2 * var(--pad) + var(--gap)) / 12);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  color: #fcfcfc;
+}
+
+.item {
+  outline: none;
+}
+
+.number,
+.name {
+  position: absolute;
+  display: block;
+  padding-block: 0.9rem;
+  margin-block: -0.9rem;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.item:focus-visible .name {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Vertical: six on the left, six on the right, the strip between them. */
+.list[data-orientation="vertical"] .number,
+.list[data-orientation="vertical"] .name {
+  top: calc(20.3svh + var(--row) * 11.9svh);
+}
+.list[data-orientation="vertical"] .number {
+  left: calc(var(--pad) + var(--col));
+}
+.list[data-orientation="vertical"] .name {
+  left: calc(var(--pad) + 2 * var(--col));
+}
+.list[data-orientation="vertical"] [data-side="right"] .number {
+  left: auto;
+  right: calc(var(--pad) + var(--col));
+}
+.list[data-orientation="vertical"] [data-side="right"] .name {
+  left: auto;
+  right: calc(var(--pad) + 2 * var(--col));
+}
+
+/* Horizontal: one row of twelve under the strip. */
+.list[data-orientation="horizontal"] .number,
+.list[data-orientation="horizontal"] .name {
+  left: calc(var(--pad) + var(--i) * var(--col));
+}
+.list[data-orientation="horizontal"] .number {
+  bottom: 5.1rem;
+}
+.list[data-orientation="horizontal"] .name {
+  bottom: 4rem;
+}
+
+@media (max-width: 1179px) {
+  /* Twelve names no longer fit side by side, so only the current one is spelled out. */
+  .list[data-orientation="horizontal"] .name[data-active="false"] {
+    visibility: hidden;
+  }
+  .list[data-orientation="horizontal"] [data-side="right"] .name {
+    left: auto;
+    right: calc(var(--pad) + (11 - var(--i)) * var(--col));
+  }
+}
+
+@media (max-width: 767px) {
+  .list {
+    font-size: 0.8125rem;
+  }
+  .list[data-orientation="vertical"] .number,
+  .list[data-orientation="vertical"] .name,
+  .list[data-orientation="vertical"] [data-side="right"] .number,
+  .list[data-orientation="vertical"] [data-side="right"] .name {
+    top: calc(15svh + var(--i) * 5.7svh);
+    right: auto;
+  }
+  .list[data-orientation="vertical"] .number,
+  .list[data-orientation="vertical"] [data-side="right"] .number {
+    left: var(--pad);
+  }
+  .list[data-orientation="vertical"] .name,
+  .list[data-orientation="vertical"] [data-side="right"] .name {
+    left: calc(var(--pad) + 2rem);
+  }
+  .list[data-orientation="horizontal"] .number {
+    bottom: 7.6rem;
+    min-width: var(--col);
+  }
+  .list[data-orientation="horizontal"] .name {
+    bottom: 6.4rem;
+  }
+}
